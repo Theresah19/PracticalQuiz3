@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar System</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000 url('texture/2k_stars_milky_way.jpg') center/cover no-repeat;
+    width: 1200px;
+    height: 600px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 20, 0.45);
+  }
+
+  h1 {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.75);
+    font-size: 20px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  .orbit {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    left: 60px;
+    top: 300px;
+  }
+  .orbit-1 { width: 280px;  height: 280px; }
+  .orbit-2 { width: 420px;  height: 400px; }
+  .orbit-3 { width: 570px;  height: 520px; }
+  .orbit-4 { width: 720px;  height: 620px; }
+  .orbit-5 { width: 900px;  height: 700px; }
+  .orbit-6 { width: 1090px; height: 760px; }
+  .orbit-7 { width: 1290px; height: 800px; }
+  .orbit-8 { width: 1490px; height: 830px; }
+
+  .planet {
+    position: absolute;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+  }
+  .planet::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 35%,
+      rgba(255,255,255,0.15) 0%,
+      rgba(0,0,0,0) 50%,
+      rgba(0,0,0,0.65) 100%
+    );
+  }
+
+  .label {
+    position: absolute;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 0 4px #000, 0 0 4px #000;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    z-index: 6;
+    letter-spacing: 1px;
+  }
+
+  .sun-wrap {
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+  }
+  .sun {
+    width: 310px;
+    height: 310px;
+    border-radius: 50%;
+    background: url('texture/2k_sun.jpg') center/cover;
+    box-shadow:
+      0 0 60px 30px rgba(255,160,30,0.4),
+      0 0 120px 60px rgba(255,100,0,0.2);
+    position: relative;
+  }
+  .sun::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+      rgba(255,220,80,0.2) 0%, rgba(255,100,0,0.3) 100%);
+  }
+  #sun-label { left:80px; top:530px; font-size:14px; letter-spacing:2px; }
+
+  #mercury       { width:40px;  height:40px;  background-image:url('texture/2k_mercury.jpg');       left:210px;  top:420px; }
+  #mercury-label { left:210px;  top:442px; }
+
+  #venus         { width:58px;  height:58px;  background-image:url('texture/2k_venus_surface.jpg'); left:330px;  top:185px; }
+  #venus-label   { left:330px;  top:153px; }
+
+  #moon          { width:24px;  height:24px;  background-image:url('texture/2k_moon.jpg');          left:455px;  top:238px; }
+  #moon-label    { left:455px;  top:220px; }
+
+  #earth         { width:68px;  height:68px;  background-image:url('texture/2k_earth_daymap.jpg');  left:430px;  top:330px; }
+  #earth-label   { left:430px;  top:367px; }
+
+  #mars          { width:48px;  height:48px;  background-image:url('texture/2k_mars.jpg');          left:530px;  top:450px; }
+  #mars-label    { left:530px;  top:476px; }
+
+  #jupiter       { width:120px; height:120px; background-image:url('texture/2k_jupiter.jpg');       left:700px;  top:320px; }
+  #jupiter-label { left:700px;  top:382px; }
+
+  #saturn-wrap {
+    position: absolute;
+    left: 880px; top: 140px;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    width: 210px; height: 95px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #saturn {
+    width: 90px; height: 90px;
+    background: url('texture/2k_saturn.jpg') center/cover;
+    border-radius: 50%;
+    position: relative; z-index: 2;
+    flex-shrink: 0;
+  }
+  #saturn::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+      rgba(255,255,255,0.15) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.65) 100%);
+  }
+  #saturn-rings {
+    position: absolute;
+    width: 210px; height: 48px;
+    background: url('texture/2k_saturn_ring_alpha.png') center/contain no-repeat;
+    opacity: 0.85;
+    z-index: 3;
+  }
+  #saturn-label {
+    position: absolute;
+    left: 880px; top: 72px;
+    z-index: 6; color: white; font-size: 11px; font-weight: bold;
+    text-align: center; text-shadow: 0 0 4px #000;
+    transform: translateX(-50%); white-space: nowrap; letter-spacing: 1px;
+  }
+
+  #uranus        { width:65px;  height:65px;  background-image:url('texture/2k_uranus.jpg');        left:1020px; top:420px; }
+  #uranus-label  { left:1020px; top:455px; }
+
+  #neptune       { width:55px;  height:55px;  background-image:url('texture/2k_neptune.jpg');       left:1140px; top:148px; }
+  #neptune-label { left:1140px; top:118px; }
+
+</style>
+</head>
+<body>
+
+  <h1>The Solar System</h1>
+
+  <div class="orbit orbit-1"></div>
+  <div class="orbit orbit-2"></div>
+  <div class="orbit orbit-3"></div>
+  <div class="orbit orbit-4"></div>
+  <div class="orbit orbit-5"></div>
+  <div class="orbit orbit-6"></div>
+  <div class="orbit orbit-7"></div>
+  <div class="orbit orbit-8"></div>
+
+  <div class="sun-wrap"><div class="sun"></div></div>
+  <span class="label" id="sun-label">SUN</span>
+
+  <div class="planet" id="mercury"></div>
+  <span class="label" id="mercury-label">MERCURY</span>
+
+  <div class="planet" id="venus"></div>
+  <span class="label" id="venus-label">VENUS</span>
+
+  <div class="planet" id="moon"></div>
+  <span class="label" id="moon-label">MOON</span>
+
+  <div class="planet" id="earth"></div>
+  <span class="label" id="earth-label">EARTH</span>
+
+  <div class="planet" id="mars"></div>
+  <span class="label" id="mars-label">MARS</span>
+
+  <div class="planet" id="jupiter"></div>
+  <span class="label" id="jupiter-label">JUPITER</span>
+
+  <div id="saturn-wrap">
+    <div id="saturn-rings"></div>
+    <div id="saturn"></div>
+  </div>
+  <span id="saturn-label">SATURN</span>
+
+  <div class="planet" id="uranus"></div>
+  <span class="label" id="uranus-label">URANUS</span>
+
+  <div class="planet" id="neptune"></div>
+  <span class="label" id="neptune-label">NEPTUNE</span>
+
+</body>
+</html>
