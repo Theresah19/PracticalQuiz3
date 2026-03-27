@@ -9,18 +9,44 @@
 
   body {
     background: #000 url('texture/2k_stars_milky_way.jpg') center/cover no-repeat;
-    width: 1200px;
-    height: 600px;
-    position: relative;
+    width: 100vw;
+    height: 100vh;
     overflow: hidden;
     font-family: 'Segoe UI', Arial, sans-serif;
+    cursor: grab;
+  }
+
+  body:active { cursor: grabbing; }
+
+  /* Zoom hint */
+  #hint {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    z-index: 100;
+    text-align: right;
+  }
+
+  /* Zoomable container */
+  #solar {
+    position: absolute;
+    width: 1200px;
+    height: 600px;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.1s ease;
   }
 
   body::before {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: rgba(0, 0, 20, 0.45);
+    pointer-events: none;
   }
 
   h1 {
@@ -180,6 +206,10 @@
 </head>
 <body>
 
+<div id="hint">🖱️ Scroll to zoom &nbsp;|&nbsp; Click & drag to pan</div>
+
+<div id="solar">
+
   <h1>The Solar System</h1>
 
   <div class="orbit orbit-1"></div>
@@ -223,6 +253,73 @@
 
   <div class="planet" id="neptune"></div>
   <span class="label" id="neptune-label">NEPTUNE</span>
+
+</div>
+
+<script>
+  const solar = document.getElementById('solar');
+  let scale = 1;
+  let panX = 0;
+  let panY = 0;
+  let isDragging = false;
+  let startX, startY;
+
+  const MIN_ZOOM = 0.4;
+  const MAX_ZOOM = 4;
+
+  function applyTransform() {
+    solar.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${scale})`;
+  }
+
+  // Zoom with scroll wheel
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale + delta));
+    applyTransform();
+  }, { passive: false });
+
+  // Pan - mousedown
+  window.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    solar.style.transition = 'none';
+    document.body.style.cursor = 'grabbing';
+    e.preventDefault();
+  });
+
+  // Pan - mousemove
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform();
+    e.preventDefault();
+  });
+
+  // Pan - mouseup
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    solar.style.transition = 'transform 0.1s ease';
+    document.body.style.cursor = 'grab';
+  });
+
+  // Pan - mouseleave (in case mouse leaves window)
+  window.addEventListener('mouseleave', () => {
+    isDragging = false;
+    document.body.style.cursor = 'grab';
+  });
+
+  // Double click to reset
+  window.addEventListener('dblclick', () => {
+    scale = 1;
+    panX = 0;
+    panY = 0;
+    solar.style.transition = 'transform 0.3s ease';
+    applyTransform();
+  });
+</script>
 
 </body>
 </html>
